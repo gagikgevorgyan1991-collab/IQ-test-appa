@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IQ Test — 54 Հարց • Mini App & Web</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    h2 { font-size: 18px; margin-bottom: 10px; }
+    p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 18px; font-weight: 700; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-hover);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s ease;
+      margin-top: 10px;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #111827; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .track-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .track-btn {
+      text-align: left;
+      justify-content: space-between;
+      padding: 14px 16px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 12px 0 16px;
+      color: var(--text);
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .iq-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      margin: 10px auto 14px;
+      background: radial-gradient(circle, rgba(59,130,246,0.25), rgba(139,92,246,0.15));
+      border: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .iq-num { font-size: 32px; font-weight: 800; color: #fff; }
+    .iq-sub { font-size: 11px; color: #93c5fd; text-transform: uppercase; }
+    .review-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .review-q { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .review-ans { font-size: 13px; color: var(--success); font-weight: 600; }
+    .review-exp { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🧠 <span id="ui-brand">IQ Test Pro</span></div>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="hy">HY</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="card">
+      <h1 id="ui-home-title">IQ Թեստ (54 Հարց)</h1>
+      <p id="ui-home-desc">Ամեն օր և ամեն փորձին ընտրվում են 18 տարբեր հարցեր՝ տրամաբանության, մաթեմատիկայի, բառային և տարածական բաժիններից։</p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-bonus">0</div>
+          <div class="stat-lbl" id="ui-lbl-bonus">Բոնուս</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-best">—</div>
+          <div class="stat-lbl" id="ui-lbl-best">Լավագույն IQ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-pool">18 / 54</div>
+          <div class="stat-lbl" id="ui-lbl-pool">Օրվա հարցեր</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-choose-track">🧠 Սկսել IQ թեստը</button>
+      <button class="btn btn-accent" id="btn-bonus-game">🎮 Բոնուսային մինի-խաղ (+3 բոնուս)</button>
+      <button class="btn" id="btn-latest-res">📊 Իմ վերջին արդյունքը</button>
+      <button class="btn btn-success" id="btn-share-home">📣 Կիսվել ընկերոջ հետ</button>
+    </div>
+
+    <!-- TRACK PICKER -->
+    <div id="screen-tracks" class="card hidden">
+      <h2 id="ui-pick-track">🎯 Ընտրիր թեստի ուղղությունը</h2>
+      <p id="ui-pick-sub">Յուրաքանչյուր մեկնարկին հարցերը խառնվում են և թարմացվում ըստ օրվա։</p>
+      <div class="track-grid" id="track-list"></div>
+      <button class="btn" id="btn-back-from-tracks">🏠 Գլխավոր մենյու</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="card hidden">
+      <div class="q-meta">
+        <span id="quiz-step">Հարց 1/18</span>
+        <span id="quiz-cat-diff">Տրամաբանություն • Հեշտ</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="quiz-progress"></div></div>
+      <div class="q-text" id="quiz-q">...</div>
+      <div id="quiz-options"></div>
+    </div>
+
+    <!-- UNLOCK SCREEN -->
+    <div id="screen-unlock" class="card hidden">
+      <h2 id="ui-done-title">✅ Թեստն ավարտվեց</h2>
+      <p id="ui-done-desc">Քո պատասխանները հաշվարկված են։ Բացիր արդյունքը 3 բոնուսով կամ անվճար դիտումով․</p>
+      <button class="btn btn-warning" id="btn-unlock-bonus">🎁 Բացել բոնուսով (3 բոնուս)</button>
+      <button class="btn btn-accent" id="btn-earn-bonus-unlock">🎮 Հավաքել բոնուս մինի-խաղով</button>
+      <button class="btn btn-primary" id="btn-unlock-free">🔓 Բացել արդյունքը հիմա</button>
+      <button class="btn" id="btn-home-from-unlock">🏠 Գլխավոր մենյու</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="card hidden">
+      <h2 style="text-align:center;" id="ui-res-header">🎉 Քո IQ թեստի արդյունքը</h2>
+      <div class="iq-circle">
+        <div class="iq-num" id="res-iq">~115</div>
+        <div class="iq-sub">ESTIMATED IQ</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="res-correct">0/18</div>
+          <div class="stat-lbl" id="ui-lbl-corr">Ճիշտ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="res-points">0/0</div>
+          <div class="stat-lbl" id="ui-lbl-pts">Միավոր</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="res-track-short">IQ</div>
+          <div class="stat-lbl" id="ui-lbl-trk">Ուղղություն</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-weight:600; color:#fff; margin-bottom:10px;" id="res-level-text">Միջինից բարձր</p>
+      <button class="btn btn-primary" id="btn-toggle-review">📖 Ճիշտ պատասխաններ և բացատրություն</button>
+      <button class="btn btn-success" id="btn-share-result">📣 Կիսվել արդյունքով ընկերոջ հետ</button>
+      <button class="btn" id="btn-retry">🧠 Անցնել նոր թեստ</button>
+      <button class="btn" id="btn-home-from-res">🏠 Գլխավոր մենյու</button>
+      <div id="review-container" class="hidden"></div>
+    </div>
+
+    <!-- BONUS MINI GAME -->
+    <div id="screen-bonus" class="card hidden">
+      <div class="q-meta">
+        <span id="bgame-title">🧠 Տրամաբանական սպրինտ</span>
+        <span id="bgame-step">1/3</span>
+      </div>
+      <div class="q-text" id="bgame-q">...</div>
+      <div id="bgame-options"></div>
+      <button class="btn" id="btn-home-from-bonus">🏠 Գլխավոր մենյու</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const ALL_QUESTIONS = [{"id": 1, "category": "logic", "level": "easy", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե բոլոր Գոգերը ճարտարապետ են, և որոշ ճարտարապետներ նկարիչ են, ապա ո՞ր պնդումն է պարտադիր ճիշտ։", "ru": "Если все Гого — архитекторы, а некоторые архитекторы — художники, какое утверждение обязательно верно?", "en": "If all Gogos are architects and some architects are painters, which statement is definitely possible?"}, "options": {"hy": ["Բոլոր Գոգերը նկարիչ են", "Որոշ Գոգեր կարող են լինել նկարիչ", "Ոչ մի Գոգ նկարիչ չէ", "Բոլոր նկարիչները Գոգ են"], "ru": ["Все Гого — художники", "Некоторые Гого могут быть художниками", "Ни один Гого не художник", "Все художники — Гого"], "en": ["All Gogos are painters", "Some Gogos may be painters", "No Gogo is a painter", "All painters are Gogos"]}, "correct": 1, "exp": {"hy": "Քանի որ բոլոր Գոգերը ճարտարապետ են, իսկ որոշ ճարտարապետներ նկարիչ են, հնարավոր է (բայց ոչ պարտադիր), որ որոշ Գոգեր լինեն նկարիչ։", "ru": "Так как все Гого входят в группу архитекторов, а часть архитекторов — художники, некоторые Гого могут оказаться художниками.", "en": "Since all Gogos are architects and some architects are painters, some Gogos may overlap with painters."}}, {"id": 2, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Ի՞նչ թիվ պետք է լինի հարցականի տեղում՝ 2, 6, 18, 54, ?։", "ru": "Какое число должно стоять вместо знака вопроса: 2, 6, 18, 54, ? ?", "en": "What number comes next in the sequence: 2, 6, 18, 54, ? ?"}, "options": {"hy": ["108", "162", "144", "216"], "ru": ["108", "162", "144", "216"], "en": ["108", "162", "144", "216"]}, "correct": 1, "exp": {"hy": "Յուրաքանչյուր հաջորդ թիվ ստացվում է նախորդը բազմապատկելով 3-ով՝ 54 × 3 = 162։", "ru": "Каждое следующее число получается умножением предыдущего на 3: 54 × 3 = 162.", "en": "Each term is multiplied by 3: 54 × 3 = 162."}}, {"id": 3, "category": "verbal", "level": "hard", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է ավելորդ մյուսների համեմատ՝ Կղզի, Թերակղզի, Արշիպելագ, Լեռնաշղթա։", "ru": "Какое слово лишнее: Остров, Полуостров, Архипелаг, Горный хребет?", "en": "Which word is the odd one out: Island, Peninsula, Archipelago, Mountain range?"}, "options": {"hy": ["Կղզի", "Թերակղզի", "Արշիպելագ", "Լեռնաշղթա"], "ru": ["Остров", "Полуостров", "Архипелаг", "Горный хребет"], "en": ["Island", "Peninsula", "Archipelago", "Mountain range"]}, "correct": 3, "exp": {"hy": "Կղզին, թերակղզին և արշիպելագը կապված են ջրային տարածքներով շրջապատված ցամաքի հետ, իսկ լեռնաշղթան՝ լեռների շարքի։", "ru": "Остров, полуостров и архипелаг относятся к формам суши у воды, а горный хребет — это цепь гор.", "en": "Island, peninsula, and archipelago relate to landmasses surrounded by water, whereas a mountain range is a series of mountains."}}, {"id": 4, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Եթե 5 բանվոր 5 օրում կառուցում են 5 պատ, ապա քանի՞ օրում 10 բանվոր կկառուցեն 10 պատ։", "ru": "Если 5 рабочих за 5 дней строят 5 стен, за сколько дней 10 рабочих построят 10 стен?", "en": "If 5 workers build 5 walls in 5 days, how many days will 10 workers take to build 10 walls?"}, "options": {"hy": ["10 օրում", "5 օրում", "2 օրում", "1 օրում"], "ru": ["За 10 дней", "За 5 дней", "За 2 дня", "За 1 день"], "en": ["10 days", "5 days", "2 days", "1 day"]}, "correct": 1, "exp": {"hy": "1 բանվոր 1 պատ կառուցում է 5 օրում, հետևաբար 10 բանվորը 10 պատ կկառուցեն նույնպես 5 օրում։", "ru": "Каждый рабочий строит 1 стену за 5 дней, поэтому 10 рабочих построят 10 стен также за 5 дней.", "en": "Each worker builds 1 wall in 5 days, so 10 workers still take 5 days for 10 walls."}}, {"id": 5, "category": "logic", "level": "medium", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Արամը բարձր է Սարգսից, իսկ Սարգիսը ցածր է Դավթից։ Ո՞վ է ամենացածրը, եթե Սարգիսը բարձր է Կարենից։", "ru": "Арам выше Саркиса, а Саркис ниже Давида. Кто самый низкий, если Саркис выше Карена?", "en": "Aram is taller than Sargis, and Sargis is shorter than Davit. Who is shortest if Sargis is taller than Karen?"}, "options": {"hy": ["Արամը", "Դավիթը", "Սարգիսը", "Կարենը"], "ru": ["Арам", "Давид", "Саркис", "Карен"], "en": ["Aram", "Davit", "Sargis", "Karen"]}, "correct": 3, "exp": {"hy": "Քանի որ Սարգիսը բարձր է Կարենից, իսկ մյուսներն ավելի բարձր են, ամենացածրը Կարենն է։", "ru": "Саркис выше Карена, а остальные не ниже Саркиса, значит самый низкий — Карен.", "en": "Since Sargis is taller than Karen and the others are at least as tall as Sargis, Karen is the shortest."}}, {"id": 6, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր թվային շարքը՝ 1, 4, 9, 16, 25, ?։", "ru": "Продолжите ряд чисел: 1, 4, 9, 16, 25, ? ?", "en": "Continue the number series: 1, 4, 9, 16, 25, ? ?"}, "options": {"hy": ["30", "35", "36", "49"], "ru": ["30", "35", "36", "49"], "en": ["30", "35", "36", "49"]}, "correct": 2, "exp": {"hy": "Սրանք բնական թվերի քառակուսիներն են՝ 1², 2², 3², 4², 5², 6² = 36։", "ru": "Это квадраты натуральных чисел: 1², 2², 3², 4², 5², 6² = 36.", "en": "These are consecutive square numbers: 1², 2², 3², 4², 5², and 6² = 36."}}, {"id": 7, "category": "verbal", "level": "easy", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "«Գիրք — էջ» համեմատությունը նման է՝ «Տարի — ?»։", "ru": "Аналогия «Книга — страница» соответствует «Год — ?».", "en": "“Book is to page” as “Year is to ?”."}, "options": {"hy": ["Օր", "Ամիս", "Ժամ", "Վայրկյան"], "ru": ["День", "Месяц", "Час", "Секунда"], "en": ["Day", "Month", "Hour", "Second"]}, "correct": 1, "exp": {"hy": "Ինչպես գիրքը բաժանվում է հիմնական մասերի, այնպես էլ տարին բաժանվում է 12 ամսվա։", "ru": "Год состоит из крупных календарных частей — месяцев.", "en": "A year is naturally divided into months as a main calendar unit."}}, {"id": 8, "category": "spatial", "level": "medium", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Եթե դեմքով կանգնած ես հյուսիս և պտտվես 90° ժամացույցի սլաքի ուղղությամբ, ապա 180° հակառակ ուղղությամբ, ո՞ր ուղղությամբ կնայես։", "ru": "Вы смотрите на север, поворачиваетесь на 90° по часовой стрелке, затем на 180° в обратную сторону. Куда вы смотрите?", "en": "Facing north, you turn 90° clockwise, then 180° counter-clockwise. Which direction are you facing?"}, "options": {"hy": ["Հյուսիս", "Արևելք", "Արևմուտք", "Հարավ"], "ru": ["На север", "На восток", "На запад", "На юг"], "en": ["North", "East", "West", "South"]}, "correct": 2, "exp": {"hy": "90° ժամացույցի սլաքի ուղղությամբ = Արևելք։ Այնտեղից 180° հակառակ պտտվելիս հայտնվում ես Արևմուտքում։", "ru": "90° по часовой стрелке от севера — восток; разворот на 180° в обратную сторону приводит на запад.", "en": "90° clockwise from north is east; turning 180° back brings you to west."}}, {"id": 9, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Ի՞նչ թիվ է բացակայում՝ 12, 24, 20, 40, 36, ?։", "ru": "Какое число пропущено: 12, 24, 20, 40, 36, ? ?", "en": "Find the missing number: 12, 24, 20, 40, 36, ? ?"}, "options": {"hy": ["32", "72", "48", "60"], "ru": ["32", "72", "48", "60"], "en": ["32", "72", "48", "60"]}, "correct": 1, "exp": {"hy": "Հերթով կատարվում է՝ ×2 (12→24), -4 (24→20), ×2 (20→40), -4 (40→36), հաջորդը՝ ×2 → 72։", "ru": "Правило чередует ×2 и -4: 12×2=24, 24-4=20, 20×2=40, 40-4=36, далее 36×2=72.", "en": "The pattern alternates ×2 and −4: 36 × 2 = 72."}}, {"id": 10, "category": "logic", "level": "easy", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Սեղանի վրա կա 6 մոմ, որոնցից 2-ը հանգցրին։ Քանի՞ մոմ մնաց սեղանին։", "ru": "На столе горело 6 свечей, 2 задули. Сколько свечей осталось на столе?", "en": "There are 6 candles on a table and you blow out 2. How many candles remain on the table?"}, "options": {"hy": ["4 մոմ", "2 մոմ", "6 մոմ", "3 մոմ"], "ru": ["4 свечи", "2 свечи", "6 свечей", "3 свечи"], "en": ["4 candles", "2 candles", "6 candles", "3 candles"]}, "correct": 2, "exp": {"hy": "Հանգցված մոմերը չեն անհետանում՝ սեղանին մնում են բոլոր 6 մոմերը։", "ru": "Задутые свечи просто погасли, но остались лежать на столе — всего 6.", "en": "Blowing out 2 candles extinguishes them, leaving all 6 candles on the table."}}, {"id": 11, "category": "verbal", "level": "medium", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է ավելորդ մյուսների համեմատ՝ ԱՐԵՎ, ԼՈՒՍԻՆ, ԱՍՏՂ, ՍԵՂԱՆ։", "ru": "Какое слово лишнее по смыслу: Солнце, Луна, Звезда, Стол?", "en": "Which word does not belong: Sun, Moon, Star, Table?"}, "options": {"hy": ["ԱՐԵՎ", "ԼՈՒՍԻՆ", "ԱՍՏՂ", "ՍԵՂԱՆ"], "ru": ["Солнце", "Луна", "Звезда", "Стол"], "en": ["Sun", "Moon", "Star", "Table"]}, "correct": 3, "exp": {"hy": "Արևը, լուսինը և աստղը երկնային մարմիններ են, իսկ սեղանը՝ կահույք։", "ru": "Солнце, Луна и звезда — небесные объекты, а стол — предмет мебели.", "en": "Sun, Moon, and star are celestial bodies, while table is furniture."}}, {"id": 12, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Եթե գնացքը 120 կմ ճանապարհը անցնում է 1 ժամ 30 րոպեում, ո՞րն է նրա միջին արագությունը (կմ/ժ)։", "ru": "Поезд проходит 120 км за 1 час 30 минут. Какова его средняя скорость (км/ч)?", "en": "A train travels 120 km in 1 hour 30 minutes. What is its average speed in km/h?"}, "options": {"hy": ["60 կմ/ժ", "80 կմ/ժ", "90 կմ/ժ", "100 կմ/ժ"], "ru": ["60 км/ч", "80 км/ч", "90 км/ч", "100 км/ч"], "en": ["60 km/h", "80 km/h", "90 km/h", "100 km/h"]}, "correct": 1, "exp": {"hy": "1 ժամ 30 րոպեն 1.5 ժամ է։ 120 ÷ 1.5 = 80 կմ/ժ։", "ru": "1 час 30 минут = 1,5 часа. 120 / 1,5 = 80 км/ч.", "en": "1 hour 30 minutes is 1.5 hours; 120 ÷ 1.5 = 80 km/h."}}, {"id": 13, "category": "logic", "level": "easy", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե այսօր չորեքշաբթի է, ապա 100 օր հետո շաբաթվա ո՞ր օրը կլինի։", "ru": "Если сегодня среда, какой день недели будет через 100 дней?", "en": "If today is Wednesday, what day of the week will it be in 100 days?"}, "options": {"hy": ["Ուրբաթ", "Շաբաթ", "Կիրակի", "Երկուշաբթի"], "ru": ["Пятница", "Суббота", "Воскресенье", "Понедельник"], "en": ["Friday", "Saturday", "Sunday", "Monday"]}, "correct": 0, "exp": {"hy": "100 ÷ 7 = 14 շաբաթ և մնացորդ 2 օր։ Չորեքշաբթի (0), Հինգշաբթի (1), Ուրբաթ (2)։", "ru": "100 mod 7 = 2. Через 2 дня после среды — пятница.", "en": "100 divided by 7 leaves a remainder of 2; 2 days after Wednesday is Friday."}}, {"id": 14, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Ո՞ր թիվն է ավելորդ՝ 3, 5, 7, 9, 11։", "ru": "Какое число лишнее: 3, 5, 7, 9, 11?", "en": "Which number is the odd one out: 3, 5, 7, 9, 11?"}, "options": {"hy": ["3", "7", "9", "11"], "ru": ["3", "7", "9", "11"], "en": ["3", "7", "9", "11"]}, "correct": 2, "exp": {"hy": "3, 5, 7 և 11-ը պարզ թվեր են, իսկ 9-ը բաղադրյալ թիվ է (9 = 3 × 3)։", "ru": "3, 5, 7 и 11 — простые числа, а 9 — составное (9 = 3 × 3).", "en": "3, 5, 7, and 11 are prime numbers, while 9 is composite (3 × 3)."}}, {"id": 15, "category": "spatial", "level": "hard", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Քանի՞ կող ունի սովորական վեցանկյուն պրիզման։", "ru": "Сколько рёбер у правильной шестиугольной призмы?", "en": "How many edges does a hexagonal prism have?"}, "options": {"hy": ["12", "15", "18", "24"], "ru": ["12", "15", "18", "24"], "en": ["12", "15", "18", "24"]}, "correct": 2, "exp": {"hy": "Վեցանկյուն պրիզման ունի 6 կող վերին հիմքում, 6՝ ստորին հիմքում և 6 կողային կող՝ ընդամենը 18։", "ru": "6 рёбер верхнего основания + 6 нижнего + 6 боковых = 18 рёбер.", "en": "A hexagonal prism has 6 top edges, 6 bottom edges, and 6 side edges — 18 in total."}}, {"id": 16, "category": "verbal", "level": "easy", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "«Սկիզբ — Վերջ» հակադրությունը նման է՝ «Լուսաբաց — ?»։", "ru": "Противопоставление «Начало — Конец» соответствует «Рассвет — ?».", "en": "“Begin is to end” as “Dawn is to ?”."}, "options": {"hy": ["Արև", "Մայրամուտ", "Գիշեր", "Ամպ"], "ru": ["Солнце", "Закат", "Ночь", "Облако"], "en": ["Sun", "Dusk", "Night", "Cloud"]}, "correct": 1, "exp": {"hy": "Լուսաբացի հակադիր փուլը մայրամուտն է։", "ru": "Противоположный этап суток рассвету — закат.", "en": "Dusk is the evening counterpart to dawn."}}, {"id": 17, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Հաշվիր՝ (84 ÷ 4) + (15 × 2) = ?", "ru": "Вычислите: (84 / 4) + (15 * 2) = ?", "en": "Calculate: (84 / 4) + (15 * 2) = ?"}, "options": {"hy": ["41", "51", "46", "39"], "ru": ["41", "51", "46", "39"], "en": ["41", "51", "46", "39"]}, "correct": 1, "exp": {"hy": "84 ÷ 4 = 21, 15 × 2 = 30, իսկ 21 + 30 = 51։", "ru": "84 / 4 = 21 и 15 * 2 = 30; 21 + 30 = 51.", "en": "84 ÷ 4 = 21 and 15 × 2 = 30; 21 + 30 = 51."}}, {"id": 18, "category": "logic", "level": "hard", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե բոլոր A-երը B են, և ոչ մի B C չէ, ապա ո՞ր պնդումն է միշտ ճիշտ։", "ru": "Если все A — это B, и ни одно B не является C, какое утверждение всегда верно?", "en": "If all A are B, and no B is C, which statement is always true?"}, "options": {"hy": ["Որոշ A-եր C են", "Ոչ մի A C չէ", "Բոլոր C-երը A են", "Որոշ C-եր B են"], "ru": ["Некоторые A — это C", "Ни одно A не является C", "Все C — это A", "Некоторые C — это B"], "en": ["Some A are C", "No A is C", "All C are A", "Some C are B"]}, "correct": 1, "exp": {"hy": "Քանի որ A-ը B-ի ներսում է, իսկ B-ն ընդհանրապես չի հատվում C-ի հետ, ոչ մի A C չէ։", "ru": "Раз все A входят в B, а B не пересекается с C, то ни одно A не может быть C.", "en": "Since all A belong to B and B has no overlap with C, no A can be C."}}, {"id": 19, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 5, 11, 23, 47, ?։", "ru": "Продолжите ряд: 5, 11, 23, 47, ? ?", "en": "Continue the sequence: 5, 11, 23, 47, ? ?"}, "options": {"hy": ["94", "95", "96", "89"], "ru": ["94", "95", "96", "89"], "en": ["94", "95", "96", "89"]}, "correct": 1, "exp": {"hy": "Յուրաքանչյուր հաջորդ թիվ = նախորդը × 2 + 1՝ 47 × 2 + 1 = 95։", "ru": "Каждое следующее число равно предыдущему, умноженному на 2 плюс 1: 47 × 2 + 1 = 95.", "en": "Each number is double the previous plus 1: 47 × 2 + 1 = 95."}}, {"id": 20, "category": "verbal", "level": "medium", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է հոմանիշ «Համառ» բառին։", "ru": "Какое слово ближе всего по смыслу к слову «Упорный»?", "en": "Which word is closest in meaning to “Persevering”?"}, "options": {"hy": ["Ծույլ", "Տոկուն", "Թույլ", "Վախկոտ"], "ru": ["Ленивый", "Настойчивый", "Слабый", "Робкий"], "en": ["Lazy", "Persistent", "Fragile", "Timid"]}, "correct": 1, "exp": {"hy": "Տոկուն/հաստատակամ բառերն ամենամոտ իմաստով են համընկնում համառության հետ։", "ru": "«Настойчивый» передаёт смысл целеустремлённого и упорного движения к цели.", "en": "Persistent means continuing firmly in a course of action despite difficulty."}}, {"id": 21, "category": "spatial", "level": "hard", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Եթե ժամացույցը ցույց է տալիս 3:15, քանի՞ աստիճան անկյուն է կազմում ժամի և րոպեի սլաքների միջև։", "ru": "Какой угол образуют часовая и минутная стрелки часов в 3:15?", "en": "What is the angle between the hour and minute hands of a clock at 3:15?"}, "options": {"hy": ["0°", "7.5°", "15°", "22.5°"], "ru": ["0°", "7,5°", "15°", "22,5°"], "en": ["0°", "7.5°", "15°", "22.5°"]}, "correct": 1, "exp": {"hy": "3:15-ին րոպեի սլաքը 15-ի վրա է (90°), իսկ ժամի սլաքն արդեն անցել է 3-ից 15/60 × 30° = 7.5° առաջ՝ տարբերությունը 7.5° է։", "ru": "Минутная стрелка на 90°, а часовая за 15 минут прошла четверть от 30°, то есть 7,5° от отметки 3.", "en": "The minute hand is at 90°, while the hour hand moves 7.5° past 3 (0.25 of 30°), leaving a 7.5° gap."}}, {"id": 22, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Ապրանքի գինը 20,000 դրամ էր, նախ թանկացավ 10%-ով, հետո նոր գնից էժանացավ 10%-ով։ Ի՞նչ դարձավ գինը։", "ru": "Цена товара была 20 000 драм, сначала выросла на 10%, а затем снизилась на 10% от новой цены. Какой стала цена?", "en": "An item costs 20,000 AMD, rises by 10%, and then drops by 10% from the new price. What is the final price?"}, "options": {"hy": ["20,000 դրամ", "19,800 դրամ", "20,200 դրամ", "18,000 դրամ"], "ru": ["20 000 драм", "19 800 драм", "20 200 драм", "18 000 драм"], "en": ["20,000 AMD", "19,800 AMD", "20,200 AMD", "18,000 AMD"]}, "correct": 1, "exp": {"hy": "20,000 + 10% = 22,000 դրամ։ 22,000 - 10% (2,200) = 19,800 դրամ։", "ru": "20 000 + 10% = 22 000; 22 000 − 10% = 19 800.", "en": "After +10% it becomes 22,000; after −10% of 22,000 (2,200) it becomes 19,800."}}, {"id": 23, "category": "logic", "level": "medium", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Երեք ընկեր՝ Անին, Գայանեն և Մարին, ունեն տարբեր մասնագիտություններ՝ բժիշկ, ինժեներ, ուսուցիչ։ Անին բժիշկ չէ, Գայանեն ինժեներ չէ, իսկ Մարին բժիշկ չէ։ Ո՞վ է բժիշկը։", "ru": "Ани, Гаяне и Мари — врач, инженер и учитель. Ани не врач, Гаяне не инженер, Мари не врач. Кто врач?", "en": "Ani, Gayane, and Mari are a doctor, an engineer, and a teacher. Ani is not a doctor, Gayane is not an engineer, and Mari is not a doctor. Who is the doctor?"}, "options": {"hy": ["Անին", "Գայանեն", "Մարին", "Հնարավոր չէ պարզել"], "ru": ["Ани", "Гаяне", "Мари", "Невозможно определить"], "en": ["Ani", "Gayane", "Mari", "Cannot be determined"]}, "correct": 1, "exp": {"hy": "Քանի որ Անին և Մարին բժիշկ չեն, բժիշկը պարտադիր Գայանեն է։", "ru": "Ни Ани, ни Мари не врачи, значит врач — Гаяне.", "en": "Since neither Ani nor Mari is the doctor, Gayane must be the doctor."}}, {"id": 24, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Գտիր հաջորդ թիվը՝ 100, 91, 82, 73, ?։", "ru": "Найдите следующее число: 100, 91, 82, 73, ? ?", "en": "Find the next number: 100, 91, 82, 73, ? ?"}, "options": {"hy": ["64", "63", "65", "54"], "ru": ["64", "63", "65", "54"], "en": ["64", "63", "65", "54"]}, "correct": 0, "exp": {"hy": "Յուրաքանչյուր քայլում նվազում է 9-ով՝ 73 - 9 = 64։", "ru": "Каждый шаг уменьшает число на 9: 73 − 9 = 64.", "en": "Each step subtracts 9: 73 − 9 = 64."}}, {"id": 25, "category": "verbal", "level": "easy", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է կապված չափման միավորի հետ՝ Կիլոգրամ, Լիտր, Մետր, Հորիզոն։", "ru": "Какое слово НЕ является единицей измерения: Килограмм, Литр, Метр, Горизонт?", "en": "Which word is NOT a unit of measurement: Kilogram, Liter, Meter, Horizon?"}, "options": {"hy": ["Կիլոգրամ", "Լիտր", "Մետր", "Հորիզոն"], "ru": ["Килограмм", "Литр", "Метр", "Горизонт"], "en": ["Kilogram", "Liter", "Meter", "Horizon"]}, "correct": 3, "exp": {"hy": "Կիլոգրամը, լիտրը և մետրը չափման միավորներ են, իսկ հորիզոնը՝ տեսանելի սահման։", "ru": "Килограмм, литр и метр — единицы измерения, горизонт — видимая граница.", "en": "Kilogram, liter, and meter are units of measurement; horizon is a visual line."}}, {"id": 26, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Եթե x + 7 = 19, ո՞րն է 3x - 5 արժեքը։", "ru": "Если x + 7 = 19, чему равно 3x − 5?", "en": "If x + 7 = 19, what is the value of 3x − 5?"}, "options": {"hy": ["31", "36", "26", "41"], "ru": ["31", "36", "26", "41"], "en": ["31", "36", "26", "41"]}, "correct": 0, "exp": {"hy": "x = 12։ 3 × 12 - 5 = 36 - 5 = 31։", "ru": "x = 12. Тогда 3 × 12 − 5 = 31.", "en": "x = 12, so 3(12) − 5 = 36 − 5 = 31."}}, {"id": 27, "category": "logic", "level": "hard", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Տուփում կա 4 կարմիր և 6 կապույտ գնդակ։ Քանի՞ գնդակ պետք է առնվազն հանել փակ աչքերով, որ վստահ լինես՝ կա առնվազն 1 կապույտ գնդակ։", "ru": "В коробке 4 красных и 6 синих шаров. Сколько минимум шаров нужно достать вслепую, чтобы гарантированно попался хотя бы 1 синий?", "en": "A box holds 4 red and 6 blue balls. At minimum, how many must you draw blindly to guarantee at least 1 blue ball?"}, "options": {"hy": ["1", "5", "6", "7"], "ru": ["1", "5", "6", "7"], "en": ["1", "5", "6", "7"]}, "correct": 1, "exp": {"hy": "Ամենավատ դեպքում կարող ես հանել բոլոր 4 կարմիր գնդակները, և 5-րդը պարտադիր կապույտ կլինի։", "ru": "В худшем случае первые 4 шара будут красными, а 5-й обязательно окажется синим.", "en": "Drawing 4 balls could all be red in the worst case, so the 5th draw guarantees a blue ball."}}, {"id": 28, "category": "spatial", "level": "easy", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Քառակուսու մակերեսը 64 սմ² է։ Ո՞րն է նրա պարագիծը։", "ru": "Площадь квадрата равна 64 см². Чему равен его периметр?", "en": "A square has an area of 64 cm². What is its perimeter?"}, "options": {"hy": ["16 սմ", "24 սմ", "32 սմ", "64 սմ"], "ru": ["16 см", "24 см", "32 см", "64 см"], "en": ["16 cm", "24 cm", "32 cm", "64 cm"]}, "correct": 2, "exp": {"hy": "Կողմը = √64 = 8 սմ։ Պարագիծը = 4 × 8 = 32 սմ։", "ru": "Сторона квадрата равна 8 см, периметр равен 4 × 8 = 32 см.", "en": "Each side is 8 cm, so the perimeter is 4 × 8 = 32 cm."}}, {"id": 29, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 3, 6, 12, 24, 48, ?։", "ru": "Продолжите ряд: 3, 6, 12, 24, 48, ? ?", "en": "Continue the sequence: 3, 6, 12, 24, 48, ? ?"}, "options": {"hy": ["72", "84", "96", "108"], "ru": ["72", "84", "96", "108"], "en": ["72", "84", "96", "108"]}, "correct": 2, "exp": {"hy": "Ամեն հաջորդ թիվ կրկնապատկվում է՝ 48 × 2 = 96։", "ru": "Каждое следующее число удваивается: 48 × 2 = 96.", "en": "Each number doubles: 48 × 2 = 96."}}, {"id": 30, "category": "verbal", "level": "hard", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "«Քարտեզ — Երկիր» կապը նման է՝ «Բաղադրատոմս — ?»։", "ru": "Связь «Карта — Страна» аналогична связи «Рецепт — ?».", "en": "“Map is to country” as “Recipe is to ?”."}, "options": {"hy": ["Խոհարար", "Ուտեստ", "Խանութ", "Սպասք"], "ru": ["Повар", "Блюдо", "Магазин", "Посуда"], "en": ["Chef", "Dish", "Store", "Utensil"]}, "correct": 1, "exp": {"hy": "Քարտեզը ներկայացնում է տարածքը/երկիրը, իսկ բաղադրատոմսը՝ ուտեստի պատրաստման ճանապարհը/ուտեստը։", "ru": "Рецепт ведёт к приготовлению конкретного блюда.", "en": "A recipe guides the creation of a dish."}}, {"id": 31, "category": "logic", "level": "easy", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե ոչ մի ձուկ թռչուն չէ, և բոլոր թռչունները թևեր ունեն, ո՞ր պնդումն է պարտադիր ճիշտ։", "ru": "Ни одна рыба не птица, все птицы имеют крылья. Что обязательно следует из этого?", "en": "No fish is a bird, and all birds have wings. Which conclusion is guaranteed?"}, "options": {"hy": ["Ոչ մի ձուկ թևեր չունի", "Որոշ ձկներ թռչուն են", "Թևեր ունեցողը միշտ թռչուն է", "Ոչ մի պնդում հաստատ չէ"], "ru": ["Ни у одной рыбы нет крыльев", "Некоторые рыбы — птицы", "Всё с крыльями — птица", "Ни один из этих выводов не гарантирован"], "en": ["No fish has wings", "Some fish are birds", "Anything with wings is a bird", "None of these are guaranteed"]}, "correct": 3, "exp": {"hy": "Որոշ ձկներ (օրինակ՝ թռչող ձկները) ունեն լողակ-թևեր, իսկ ոչ թռչուն լինելը չի նշանակում թև չունենալ։", "ru": "Отсутствие статуса птицы не исключает наличия крыльев или подобных органов.", "en": "Not being a bird does not rule out having wings or wing-like structures."}}, {"id": 32, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Ի՞նչ թիվ պետք է լինի՝ 1, 1, 2, 3, 5, 8, ?։", "ru": "Какое число следующее в ряду: 1, 1, 2, 3, 5, 8, ? ?", "en": "What comes next in the Fibonacci-style series: 1, 1, 2, 3, 5, 8, ? ?"}, "options": {"hy": ["11", "12", "13", "16"], "ru": ["11", "12", "13", "16"], "en": ["11", "12", "13", "16"]}, "correct": 2, "exp": {"hy": "Ֆիբոնաչիի հաջորդականություն է՝ յուրաքանչյուր հաջորդ թիվ հավասար է նախորդ երկուսի գումարին՝ 5 + 8 = 13։", "ru": "Последовательность Фибоначчи: 5 + 8 = 13.", "en": "Each term is the sum of the two preceding terms: 5 + 8 = 13."}}, {"id": 33, "category": "spatial", "level": "hard", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Ուղղանկյան երկարությունը 12 սմ է, լայնությունը՝ 5 սմ։ Ո՞րն է նրա մակերեսը։", "ru": "Длина прямоугольника 12 см, ширина 5 см. Чему равна его площадь?", "en": "A rectangle is 12 cm long and 5 cm wide. What is its area?"}, "options": {"hy": ["17 սմ²", "34 սմ²", "60 սմ²", "120 սմ²"], "ru": ["17 см²", "34 см²", "60 см²", "120 см²"], "en": ["17 cm²", "34 cm²", "60 cm²", "120 cm²"]}, "correct": 2, "exp": {"hy": "Մակերեսը = երկարություն × լայնություն = 12 × 5 = 60 սմ²։", "ru": "Площадь прямоугольника: 12 × 5 = 60 см².", "en": "Area = length × width = 12 × 5 = 60 cm²."}}, {"id": 34, "category": "verbal", "level": "easy", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է հակառակ իմաստով «Արագ» բառին։", "ru": "Какое слово является антонимом к слову «Быстрый»?", "en": "Which word is opposite in meaning to “Rapid”?"}, "options": {"hy": ["Սուր", "Դանդաղ", "Բարձր", "Մոտ"], "ru": ["Острый", "Медленный", "Высокий", "Близкий"], "en": ["Sharp", "Slow", "Tall", "Near"]}, "correct": 1, "exp": {"hy": "«Դանդաղ» բառը «արագ»-ի հականիշն է։", "ru": "Антоним к «быстрый» — «медленный».", "en": "Slow is the opposite of rapid."}}, {"id": 35, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Եթե 4 խնձորն արժե 600 դրամ, քանի՞ դրամ արժեն 9 նման խնձորները։", "ru": "Если 4 яблока стоят 600 драм, сколько стоят 9 таких же яблок?", "en": "If 4 apples cost 600 AMD, how much do 9 such apples cost?"}, "options": {"hy": ["1,200 դրամ", "1,350 դրամ", "1,500 դրամ", "1,800 դրամ"], "ru": ["1 200 драм", "1 350 драм", "1 500 драм", "1 800 драм"], "en": ["1,200 AMD", "1,350 AMD", "1,500 AMD", "1,800 AMD"]}, "correct": 1, "exp": {"hy": "1 խնձորը = 600 ÷ 4 = 150 դրամ։ 9 խնձորը = 9 × 150 = 1,350 դրամ։", "ru": "Одно яблоко стоит 150 драм; 9 × 150 = 1 350 драм.", "en": "Each apple costs 150 AMD, so 9 apples cost 9 × 150 = 1,350 AMD."}}, {"id": 36, "category": "logic", "level": "hard", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Հայրը 36 տարեկան է, որդին՝ 12։ Քանի՞ տարի հետո հայրը կլինի որդուց կրկնակի մեծ։", "ru": "Отцу 36 лет, сыну 12. Через сколько лет отец будет вдвое старше сына?", "en": "A father is 36 and his son is 12. In how many years will the father be twice as old as his son?"}, "options": {"hy": ["6 տարի հետո", "12 տարի հետո", "18 տարի հետո", "Արդեն կրկնակի մեծ է"], "ru": ["Через 6 лет", "Через 12 лет", "Через 18 лет", "Уже вдвое старше"], "en": ["6 years", "12 years", "18 years", "Already twice as old"]}, "correct": 1, "exp": {"hy": "12 տարի հետո որդին կլինի 24 տարեկան, իսկ հայրը՝ 48 (48-ը 24-ի կրկնակին է)։", "ru": "Через 12 лет сыну будет 24 года, а отцу — 48 (вдвое больше).", "en": "In 12 years the son will be 24 and the father will be 48, which is twice 24."}}, {"id": 37, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 7, 14, 28, 56, ?։", "ru": "Продолжите ряд: 7, 14, 28, 56, ? ?", "en": "Continue the series: 7, 14, 28, 56, ? ?"}, "options": {"hy": ["84", "98", "112", "120"], "ru": ["84", "98", "112", "120"], "en": ["84", "98", "112", "120"]}, "correct": 2, "exp": {"hy": "Յուրաքանչյուր թիվ բազմապատկվում է 2-ով՝ 56 × 2 = 112։", "ru": "Каждое число умножается на 2: 56 × 2 = 112.", "en": "Each number is multiplied by 2: 56 × 2 = 112."}}, {"id": 38, "category": "verbal", "level": "medium", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է նշանակում «կարճ և հստակ ասված միտք»։", "ru": "Какое слово означает «коротко и ясно выраженный»?", "en": "Which word means “concise and expressing much in few words”?"}, "options": {"hy": ["Երկարաշունչ", "Հակիրճ", "Մշուշոտ", "Խառը"], "ru": ["Многословный", "Лаконичный", "Туманный", "Спутанный"], "en": ["Wordy", "Laconic", "Vague", "Jumbled"]}, "correct": 1, "exp": {"hy": "«Հակիրճ» նշանակում է կարճ, սեղմ և բովանդակալից։", "ru": "«Лаконичный» означает краткий и ёмкий по смыслу.", "en": "Laconic describes brief, to-the-point expression."}}, {"id": 39, "category": "spatial", "level": "hard", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Քանի՞ երես ունի խորանարդը։", "ru": "Сколько граней у куба?", "en": "How many faces does a cube have?"}, "options": {"hy": ["4", "6", "8", "12"], "ru": ["4", "6", "8", "12"], "en": ["4", "6", "8", "12"]}, "correct": 1, "exp": {"hy": "Խորանարդն ունի 6 քառակուսաձև երես (վերև, ներքև և 4 կողային)։", "ru": "У куба 6 квадратных граней.", "en": "A cube has 6 square faces."}}, {"id": 40, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Գտիր 250-ի 20%-ը։", "ru": "Найдите 20% от 250.", "en": "What is 20% of 250?"}, "options": {"hy": ["25", "40", "50", "75"], "ru": ["25", "40", "50", "75"], "en": ["25", "40", "50", "75"]}, "correct": 2, "exp": {"hy": "250-ի 10%-ը 25 է, իսկ 20%-ը՝ 25 × 2 = 50։", "ru": "20% от 250 составляет 250 × 0,2 = 50.", "en": "20% of 250 is 0.20 × 250 = 50."}}, {"id": 41, "category": "logic", "level": "medium", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե այսօր ուրբաթ է, ո՞ր օրն էր երեկվանից 3 օր առաջ։", "ru": "Если сегодня пятница, какой день был за 3 дня до вчерашнего дня?", "en": "If today is Friday, what day was 3 days before yesterday?"}, "options": {"hy": ["Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի"], "ru": ["Понедельник", "Вторник", "Среда", "Четверг"], "en": ["Monday", "Tuesday", "Wednesday", "Thursday"]}, "correct": 0, "exp": {"hy": "Եթե այսօր ուրբաթ է, երեկ հինգշաբթի էր։ Հինգշաբթիից 3 օր առաջ՝ չորեքշաբթի (1), երեքշաբթի (2), երկուշաբթի (3)։", "ru": "Вчера был четверг; 3 дня до четверга — понедельник.", "en": "Yesterday was Thursday; 3 days before Thursday is Monday."}}, {"id": 42, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 2, 5, 10, 17, 26, ?։", "ru": "Продолжите ряд: 2, 5, 10, 17, 26, ? ?", "en": "Continue the sequence: 2, 5, 10, 17, 26, ? ?"}, "options": {"hy": ["35", "37", "39", "41"], "ru": ["35", "37", "39", "41"], "en": ["35", "37", "39", "41"]}, "correct": 1, "exp": {"hy": "Տարբերությունները աճում են կենտ թվերով՝ +3, +5, +7, +9, հաջորդը՝ +11 → 26 + 11 = 37։", "ru": "Прибавляются последовательные нечётные числа: +3, +5, +7, +9, +11; 26 + 11 = 37.", "en": "Differences increase by +2 each step (+3, +5, +7, +9, +11); 26 + 11 = 37."}}, {"id": 43, "category": "verbal", "level": "easy", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "«Թև — Թռչուն» կապը նման է՝ «Լողակ — ?»։", "ru": "Связь «Крыло — Птица» аналогична «Плавник — ?».", "en": "“Wing is to bird” as “Fin is to ?”."}, "options": {"hy": ["Ձուկ", "Քար", "Ծառ", "Ամպ"], "ru": ["Рыба", "Камень", "Дерево", "Облако"], "en": ["Fish", "Stone", "Tree", "Cloud"]}, "correct": 0, "exp": {"hy": "Լողակը ձկան տեղաշարժման կարևոր օրգանն է, ինչպես թևը՝ թռչունի համար։", "ru": "Плавник — орган передвижения рыбы.", "en": "A fin aids movement for a fish just as a wing does for a bird."}}, {"id": 44, "category": "spatial", "level": "medium", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Եթե ամբողջ շրջանը բաժանենք 8 հավասար մասի, քանի՞ աստիճան կլինի յուրաքանչյուր մասի կենտրոնական անկյունը։", "ru": "Если полный круг разделить на 8 равных частей, каков угол каждой части?", "en": "If a full circle is divided into 8 equal slices, what is the angle of each slice?"}, "options": {"hy": ["30°", "40°", "45°", "60°"], "ru": ["30°", "40°", "45°", "60°"], "en": ["30°", "40°", "45°", "60°"]}, "correct": 2, "exp": {"hy": "360° ÷ 8 = 45°։", "ru": "360° / 8 = 45°.", "en": "360° ÷ 8 = 45°."}}, {"id": 45, "category": "math", "level": "hard", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Եթե 3 տուփում կա ընդամենը 24 մատիտ, քանի՞ մատիտ կա 7 նման տուփում։", "ru": "В 3 коробках 24 карандаша. Сколько карандашей в 7 таких же коробках?", "en": "Three boxes hold 24 pencils in total. How many pencils are in 7 identical boxes?"}, "options": {"hy": ["48", "56", "64", "72"], "ru": ["48", "56", "64", "72"], "en": ["48", "56", "64", "72"]}, "correct": 1, "exp": {"hy": "1 տուփում = 24 ÷ 3 = 8 մատիտ։ 7 տուփում = 7 × 8 = 56 մատիտ։", "ru": "В одной коробке 8 карандашей; в 7 коробках — 7 × 8 = 56.", "en": "Each box contains 8 pencils, so 7 boxes contain 7 × 8 = 56 pencils."}}, {"id": 46, "category": "logic", "level": "easy", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Գրքում կա 120 էջ։ Քանի՞ անգամ է հանդիպում 0 թվանշանը էջերի համարակալման մեջ (1-ից 120)։", "ru": "В книге 120 страниц. Сколько раз цифра 0 встречается в нумерации страниц с 1 по 120?", "en": "A book has 120 pages numbered 1 to 120. How many times does the digit 0 appear?"}, "options": {"hy": ["12", "13", "22", "23"], "ru": ["12", "13", "22", "23"], "en": ["12", "13", "22", "23"]}, "correct": 2, "exp": {"hy": "10, 20, 30, 40, 50, 60, 70, 80, 90 (9 հատ), 100 (2 հատ), 101–109 (9 հատ), 110 (1 հատ), 120 (1 հատ) -> 9 + 2 + 9 + 1 + 1 = 22։", "ru": "С 1 до 99 — 9 нулей; в 100 — 2 нуля; с 101 по 109 — 9 нулей; в 110 и 120 — по 1 нулю. Всего 22.", "en": "1–99 has 9 zeros; 100 has 2; 101–109 has 9; 110 and 120 have 1 each — totaling 22 zeros."}}, {"id": 47, "category": "math", "level": "medium", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 81, 27, 9, 3, ?։", "ru": "Продолжите ряд: 81, 27, 9, 3, ? ?", "en": "Continue the sequence: 81, 27, 9, 3, ? ?"}, "options": {"hy": ["0", "1", "1.5", "2"], "ru": ["0", "1", "1,5", "2"], "en": ["0", "1", "1.5", "2"]}, "correct": 1, "exp": {"hy": "Ամեն թիվ բաժանվում է 3-ի՝ 3 ÷ 3 = 1։", "ru": "Каждое следующее число делится на 3: 3 / 3 = 1.", "en": "Each number is divided by 3: 3 ÷ 3 = 1."}}, {"id": 48, "category": "verbal", "level": "hard", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "Ո՞ր բառն է ավելորդ՝ Աշուն, Ձմեռ, Գարուն, Տարի։", "ru": "Какое слово лишнее: Осень, Зима, Весна, Год?", "en": "Which word is the odd one out: Autumn, Winter, Spring, Year?"}, "options": {"hy": ["Աշուն", "Ձմեռ", "Գարուն", "Տարի"], "ru": ["Осень", "Зима", "Весна", "Год"], "en": ["Autumn", "Winter", "Spring", "Year"]}, "correct": 3, "exp": {"hy": "Առաջին երեքը տարվա եղանակներ են, իսկ տարին՝ ամբողջ պարբերությունը։", "ru": "Осень, зима и весна — времена года, а год — весь цикл.", "en": "Autumn, winter, and spring are seasons, while year is the full cycle."}}, {"id": 49, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Հաշվիր՝ 15 × 12 = ?", "ru": "Вычислите: 15 × 12 = ?", "en": "Calculate: 15 × 12 = ?"}, "options": {"hy": ["160", "170", "180", "190"], "ru": ["160", "170", "180", "190"], "en": ["160", "170", "180", "190"]}, "correct": 2, "exp": {"hy": "15 × 10 = 150, 15 × 2 = 30; 150 + 30 = 180։", "ru": "15 × 10 + 15 × 2 = 150 + 30 = 180.", "en": "15 × 12 = 15 × (10 + 2) = 150 + 30 = 180."}}, {"id": 50, "category": "logic", "level": "medium", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Եթե բոլոր ծաղիկները բույս են, և որոշ բույսեր բուժիչ են, ո՞ր պնդումն է հնարավոր։", "ru": "Все цветы — растения, некоторые растения — лекарственные. Какое утверждение возможно?", "en": "All flowers are plants, and some plants are medicinal. Which statement is possible?"}, "options": {"hy": ["Որոշ ծաղիկներ կարող են լինել բուժիչ", "Ոչ մի ծաղիկ բուժիչ չէ", "Բոլոր բուժիչ բաները ծաղիկ են", "Ծաղիկները բույս չեն"], "ru": ["Некоторые цветы могут быть лекарственными", "Ни один цветок не лекарственный", "Всё лекарственное — цветы", "Цветы — не растения"], "en": ["Some flowers may be medicinal", "No flower is medicinal", "Everything medicinal is a flower", "Flowers are not plants"]}, "correct": 0, "exp": {"hy": "Քանի որ ծաղիկները բույսերի մաս են կազմում, որոշ ծաղիկներ կարող են ընկնել բուժիչ բույսերի խմբում։", "ru": "Так как цветы — это растения, часть из них может быть лекарственной.", "en": "Because flowers are a subset of plants, some flowers may be medicinal."}}, {"id": 51, "category": "spatial", "level": "hard", "cat": {"hy": "Տարածական", "ru": "Пространственный", "en": "Spatial"}, "q": {"hy": "Եթե սլաքը ցույց է տալիս դեպի վերև և պտտվում է 270° ժամացույցի սլաքի ուղղությամբ, ո՞ր ուղղությամբ կնայի։", "ru": "Стрелка направлена вверх и поворачивается на 270° по часовой стрелке. Куда она укажет?", "en": "An arrow pointing up rotates 270° clockwise. Which way does it point now?"}, "options": {"hy": ["Աջ", "Ձախ", "Վար", "Վեր"], "ru": ["Вправо", "Влево", "Вниз", "Вверх"], "en": ["Right", "Left", "Down", "Up"]}, "correct": 1, "exp": {"hy": "90° = Աջ, 180° = Վար, 270° = Ձախ։", "ru": "270° по часовой стрелке от верха соответствует направлению влево.", "en": "270° clockwise from up points to the left."}}, {"id": 52, "category": "math", "level": "easy", "cat": {"hy": "Մաթեմատիկա", "ru": "Математика", "en": "Math"}, "q": {"hy": "Շարունակիր շարքը՝ 1, 3, 7, 15, 31, ?։", "ru": "Продолжите ряд: 1, 3, 7, 15, 31, ? ?", "en": "Continue the sequence: 1, 3, 7, 15, 31, ? ?"}, "options": {"hy": ["47", "55", "63", "62"], "ru": ["47", "55", "63", "62"], "en": ["47", "55", "63", "62"]}, "correct": 2, "exp": {"hy": "Յուրաքանչյուր հաջորդ թիվ = նախորդը × 2 + 1՝ 31 × 2 + 1 = 63։", "ru": "Каждое число равно предыдущему × 2 + 1: 31 × 2 + 1 = 63.", "en": "Each term is previous × 2 + 1: 31 × 2 + 1 = 63."}}, {"id": 53, "category": "verbal", "level": "medium", "cat": {"hy": "Բառային", "ru": "Вербальный", "en": "Verbal"}, "q": {"hy": "«Բանալի — Դուռ» կապը նման է՝ «Գաղտնաբառ — ?»։", "ru": "Связь «Ключ — Дверь» аналогична связи «Пароль — ?».", "en": "“Key is to door” as “Password is to ?”."}, "options": {"hy": ["Հաշիվ", "Փայտ", "Քարտեզ", "Աղմուկ"], "ru": ["Аккаунт", "Дерево", "Карта", "Шум"], "en": ["Account", "Wood", "Map", "Noise"]}, "correct": 0, "exp": {"hy": "Բանալին բացում է դուռը, իսկ գաղտնաբառը՝ մուտքը/հաշիվը։", "ru": "Пароль открывает доступ к аккаунту так же, как ключ — дверь.", "en": "A password unlocks an account much like a key unlocks a door."}}, {"id": 54, "category": "logic", "level": "hard", "cat": {"hy": "Տրամաբանություն", "ru": "Логика", "en": "Logic"}, "q": {"hy": "Սեղանին դրված է 3 փակ տուփ՝ մեկում միայն խնձոր է, մյուսում՝ միայն տանձ, երրորդում՝ խառը։ Եթե բոլոր պիտակները սխալ են փակցված, քանի՞ տուփ պետք է բացես և 1 մրգով պարզես ամեն ինչ։", "ru": "Есть 3 коробки с неверными этикетками: «Яблоки», «Груши», «Смешанные». Сколько минимум коробок нужно открыть и достать 1 фрукт, чтобы верно подписать все?", "en": "Three boxes are mislabeled “Apples,” “Pears,” and “Mixed.” How many boxes must you open and draw 1 fruit from to label all three accurately?"}, "options": {"hy": ["3 տուփ", "2 տուփ", "1 տուփ", "Հնարավոր չէ"], "ru": ["3 коробки", "2 коробки", "1 коробку", "Невозможно"], "en": ["3 boxes", "2 boxes", "1 box", "Impossible"]}, "correct": 2, "exp": {"hy": "Բացիր «Խառը» պիտակով տուփը (այն իրականում խառը չէ)։ Եթե այնտեղ խնձոր է, ուրեմն դա խնձորի տուփն է, իսկ մնացած երկուսի պիտակները հեշտությամբ ճշգրտվում են։", "ru": "Достаточно открыть коробку с этикеткой «Смешанные»: она не смешанная, значит там только один вид фруктов, и остальные определяются однозначно.", "en": "Open the box labeled “Mixed”; since it cannot be mixed, the single fruit drawn identifies it and resolves the other two."}}];
+
+    const MINI_GAME_QUESTIONS = [
+      {
+        q: { hy: "Ի՞նչ թիվ է հաջորդում՝ 4, 8, 16, ?", ru: "Какое число следующее: 4, 8, 16, ?", en: "What number comes next: 4, 8, 16, ?" },
+        options: { hy: ["24", "30", "32", "36"], ru: ["24", "30", "32", "36"], en: ["24", "30", "32", "36"] },
+        correct: 2
+      },
+      {
+        q: { hy: "Եթե 3 կատու 3 րոպեում բռնում են 3 մուկ, քանի՞ րոպեում 10 կատու կբռնեն 10 մուկ։", ru: "Если 3 кошки за 3 минуты ловят 3 мышей, за сколько минут 10 кошек поймают 10 мышей?", en: "If 3 cats catch 3 mice in 3 minutes, how many minutes for 10 cats to catch 10 mice?" },
+        options: { hy: ["10 րոպեում", "3 րոպեում", "1 րոպեում", "30 րոպեում"], ru: ["За 10 минут", "За 3 минуты", "За 1 минуту", "За 30 минут"], en: ["10 minutes", "3 minutes", "1 minute", "30 minutes"] },
+        correct: 1
+      },
+      {
+        q: { hy: "Հաշվիր արագ՝ 17 × 3 − 11 = ?", ru: "Посчитайте быстро: 17 × 3 − 11 = ?", en: "Calculate fast: 17 × 3 − 11 = ?" },
+        options: { hy: ["30", "40", "42", "51"], ru: ["30", "40", "42", "51"], en: ["30", "40", "42", "51"] },
+        correct: 1
+      }
+    ];
+
+    const TRACK_META = {
+      general: { hy: "🧠 Ընդհանուր IQ (Ամենօրյա 18 հարց)", ru: "🧠 Общий IQ (18 вопросов дня)", en: "🧠 General IQ (Daily 18)" },
+      logic: { hy: "🧩 Տրամաբանություն", ru: "🧩 Логика", en: "🧩 Logic" },
+      math: { hy: "🔢 Թվային և մաթեմատիկական", ru: "🔢 Числа и математика", en: "🔢 Numbers & Math" },
+      verbal_spatial: { hy: "📐 Բառային և տարածական", ru: "📐 Вербальный и пространственный", en: "📐 Verbal & Spatial" }
+    };
+
+    const UI = {
+      hy: {
+        homeTitle: "IQ Թեստ (54 Հարց)",
+        homeDesc: "Ամեն օր և ամեն փորձին ընտրվում են տարբեր հարցեր՝ տրամաբանության, մաթեմատիկայի, բառային և տարածական բաժիններից։",
+        lblBonus: "Բոնուս",
+        lblBest: "Լավագույն IQ",
+        lblPool: "Օրվա հարցեր",
+        startTest: "🧠 Սկսել IQ թեստը",
+        bonusGame: "🎮 Բոնուսային մինի-խաղ (Բոնուս՝ {bonus})",
+        latestRes: "📊 Իմ վերջին արդյունքը",
+        shareBtn: "📣 Կիսվել ընկերոջ հետ",
+        pickTrack: "🎯 Ընտրիր թեստի ուղղությունը",
+        pickSub: "Յուրաքանչյուր մեկնարկին հարցերը խառնվում են և թարմացվում ըստ օրվա։",
+        backMenu: "🏠 Գլխավոր մենյու",
+        qStep: "Հարց {i}/{n}",
+        diff: { easy: "Հեշտ", medium: "Միջին", hard: "Բարդ" },
+        doneTitle: "✅ Թեստն ավարտվեց",
+        doneDesc: "Քո պատասխանները հաշվարկված են։ Բացիր արդյունքը 3 բոնուսով կամ անմիջապես․",
+        unlockBonus: "🎁 Բացել բոնուսով (3 բոնուս • ունես {bonus})",
+        earnBonus: "🎮 Հավաքել բոնուս մինի-խաղով",
+        unlockFree: "🔓 Բացել արդյունքը հիմա",
+        resHeader: "🎉 Քո IQ թեստի արդյունքը",
+        lblCorr: "Ճիշտ",
+        lblPts: "Միավոր",
+        lblTrk: "Ուղղություն",
+        toggleReview: "📖 Ճիշտ պատասխաններ և բացատրություն",
+        shareRes: "📣 Կիսվել արդյունքով ընկերոջ հետ",
+        retry: "🧠 Անցնել նոր թեստ",
+        levels: {
+          very_high: "Շատ բարձր վերլուծական արդյունք",
+          high: "Միջինից բարձր / վստահ տրամաբանություն",
+          mid: "Միջին մակարդակ",
+          base: "Նախնական մակարդակ"
+        },
+        alreadyPlayedToday: "Այսօրվա բոնուսային մինի-խաղն արդեն խաղացել ես։ Վերադարձիր վաղը։",
+        noResultYet: "Դու դեռ ավարտված թեստ չունես։",
+        notEnoughBonus: "Բոնուսները չեն բավականացնում (պետք է 3 բոնուս)։",
+        bonusWon: "🎉 Ավարտվեց։ Ստացար +{earned} բոնուս (ընդհանուր՝ {total})։",
+        shareText: "Փորձիր այս IQ թեստը և տես՝ որքան է քո արդյունքը։",
+        shareTextScore: "Ես հավաքեցի ~{iq} IQ այս թեստում։ Փորձիր նաև դու՝",
+        copiedLink: "Հղումը պատճենվեց՝ կարող ես ուղարկել ընկերոջդ։"
+      },
+      ru: {
+        homeTitle: "IQ-Тест (54 вопроса)",
+        homeDesc: "Каждый день и при каждой попытке подбираются разные вопросы по логике, математике, вербальному и пространственному мышлению.",
+        lblBonus: "Бонусы",
+        lblBest: "Лучший IQ",
+        lblPool: "Вопросы дня",
+        startTest: "🧠 Начать IQ-тест",
+        bonusGame: "🎮 Бонусная мини-игра (Бонусы: {bonus})",
+        latestRes: "📊 Мой последний результат",
+        shareBtn: "📣 Поделиться с другом",
+        pickTrack: "🎯 Выберите направление теста",
+        pickSub: "При каждом запуске вопросы перемешиваются и обновляются по дням.",
+        backMenu: "🏠 Главное меню",
+        qStep: "Вопрос {i}/{n}",
+        diff: { easy: "Лёгкий", medium: "Средний", hard: "Сложный" },
+        doneTitle: "✅ Тест завершён",
+        doneDesc: "Ваши ответы подсчитаны. Откройте результат за 3 бонуса или сразу:",
+        unlockBonus: "🎁 Открыть за бонусы (3 бонуса • у вас {bonus})",
+        earnBonus: "🎮 Набрать бонусы в мини-игре",
+        unlockFree: "🔓 Открыть результат сейчас",
+        resHeader: "🎉 Ваш результат IQ-теста",
+        lblCorr: "Верно",
+        lblPts: "Баллы",
+        lblTrk: "Раздел",
+        toggleReview: "📖 Правильные ответы и объяснения",
+        shareRes: "📣 Поделиться результатом с другом",
+        retry: "🧠 Пройти новый тест",
+        levels: {
+          very_high: "Очень высокий аналитический результат",
+          high: "Выше среднего / уверенная логика",
+          mid: "Средний уровень",
+          base: "Базовый уровень"
+        },
+        alreadyPlayedToday: "Сегодняшняя бонусная игра уже пройдена. Возвращайтесь завтра.",
+        noResultYet: "У вас пока нет завершённого теста.",
+        notEnoughBonus: "Недостаточно бонусов (нужно 3 бонуса).",
+        bonusWon: "🎉 Игра завершена! Получено +{earned} бонуса (всего: {total}).",
+        shareText: "Пройди этот IQ-тест и проверь свой результат!",
+        shareTextScore: "Я набрал ~{iq} IQ в этом тесте! Попробуй и ты:",
+        copiedLink: "Ссылка скопирована — отправьте её другу!"
+      },
+      en: {
+        homeTitle: "IQ Test (54 Questions)",
+        homeDesc: "Every day and every attempt selects a fresh mix of logic, math, verbal, and spatial questions.",
+        lblBonus: "Bonus",
+        lblBest: "Best IQ",
+        lblPool: "Daily Pool",
+        startTest: "🧠 Start IQ Test",
+        bonusGame: "🎮 Bonus Mini-Game (Bonus: {bonus})",
+        latestRes: "📊 My Latest Result",
+        shareBtn: "📣 Share with a Friend",
+        pickTrack: "🎯 Choose a test track",
+        pickSub: "Questions rotate daily and shuffle on every new attempt.",
+        backMenu: "🏠 Main Menu",
+        qStep: "Question {i}/{n}",
+        diff: { easy: "Easy", medium: "Medium", hard: "Hard" },
+        doneTitle: "✅ Test Completed",
+        doneDesc: "Your answers are scored. Unlock your result with 3 bonus points or view now:",
+        unlockBonus: "🎁 Unlock with Bonus (3 bonus • you have {bonus})",
+        earnBonus: "🎮 Earn Bonus in Mini-Game",
+        unlockFree: "🔓 Unlock Result Now",
+        resHeader: "🎉 Your IQ Test Result",
+        lblCorr: "Correct",
+        lblPts: "Points",
+        lblTrk: "Track",
+        toggleReview: "📖 Correct Answers & Explanations",
+        shareRes: "📣 Share Result with a Friend",
+        retry: "🧠 Take a New Test",
+        levels: {
+          very_high: "Very high analytical score",
+          high: "Above average / strong logic",
+          mid: "Average level",
+          base: "Foundational level"
+        },
+        alreadyPlayedToday: "Today's bonus mini-game is already completed. Come back tomorrow.",
+        noResultYet: "You don't have a completed test yet.",
+        notEnoughBonus: "Not enough bonus points (3 required).",
+        bonusWon: "🎉 Finished! You earned +{earned} bonus (total: {total}).",
+        shareText: "Try this IQ test and see your score!",
+        shareTextScore: "I scored ~{iq} IQ on this test! Try it too:",
+        copiedLink: "Link copied — send it to your friend!"
+      }
+    };
+
+    const WEIGHTS = { easy: 1, medium: 2, hard: 3 };
+    const STORAGE_KEY = "iq_test_app_state_v2";
+    const BOT_SHARE_LINK = "https://gagikgevorgyan1991-collab.github.io/IQ-test-app/";
+
+    let state = loadState();
+    let currentQuiz = null;
+    let currentBonusGame = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { lang: "hy", bonus: 0, lastBonusDate: null, bestIq: null, latestResult: null };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function seededShuffle(arr, seed) {
+      const a = arr.slice();
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      for (let i = a.length - 1; i > 0; i--) {
+        s = (s * 16807) % 2147483647;
+        const j = s % (i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randomShuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function selectQuestionsForTrack(trackKey) {
+      let pool = ALL_QUESTIONS;
+      if (trackKey === "logic") pool = ALL_QUESTIONS.filter(q => q.category === "logic");
+      else if (trackKey === "math") pool = ALL_QUESTIONS.filter(q => q.category === "math");
+      else if (trackKey === "verbal_spatial") pool = ALL_QUESTIONS.filter(q => q.category === "verbal" || q.category === "spatial");
+
+      const daySeed = parseInt(todayKey(), 10);
+      const dailyOrdered = seededShuffle(pool, daySeed);
+      const picked = dailyOrdered.slice(0, Math.min(18, dailyOrdered.length));
+      return randomShuffle(picked);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function showScreen(id) {
+      ["screen-home", "screen-tracks", "screen-quiz", "screen-unlock", "screen-result", "screen-bonus"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function t(key) {
+      return UI[state.lang][key];
+    }
+
+    function shareWithFriend(iqScore = null) {
+      const shareUrlTarget = BOT_SHARE_LINK;
+      const text = iqScore
+        ? t("shareTextScore").replace("{iq}", iqScore)
+        : t("shareText");
+      const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrlTarget)}&text=${encodeURIComponent(text)}`;
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(tgShare);
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: "IQ Test", text, url: shareUrlTarget }).catch(() => {});
+        return;
+      }
+      window.open(tgShare, "_blank");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${text} ${shareUrlTarget}`).catch(() => {});
+        showToast(t("copiedLink"));
+      }
+    }
+
+    function renderHome() {
+      document.getElementById("ui-home-title").textContent = t("homeTitle");
+      document.getElementById("ui-home-desc").textContent = t("homeDesc");
+      document.getElementById("ui-lbl-bonus").textContent = t("lblBonus");
+      document.getElementById("ui-lbl-best").textContent = t("lblBest");
+      document.getElementById("ui-lbl-pool").textContent = t("lblPool");
+      document.getElementById("stat-bonus").textContent = state.bonus;
+      document.getElementById("stat-best").textContent = state.bestIq ? `~${state.bestIq}` : "—";
+      document.getElementById("btn-choose-track").textContent = t("startTest");
+      document.getElementById("btn-bonus-game").textContent = t("bonusGame").replace("{bonus}", state.bonus);
+      document.getElementById("btn-latest-res").textContent = t("latestRes");
+      document.getElementById("btn-share-home").textContent = t("shareBtn");
+      document.getElementById("btn-back-from-tracks").textContent = t("backMenu");
+      document.getElementById("btn-home-from-unlock").textContent = t("backMenu");
+      document.getElementById("btn-home-from-res").textContent = t("backMenu");
+      document.getElementById("btn-home-from-bonus").textContent = t("backMenu");
+
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === state.lang);
+      });
+    }
+
+    function openTrackPicker() {
+      document.getElementById("ui-pick-track").textContent = t("pickTrack");
+      document.getElementById("ui-pick-sub").textContent = t("pickSub");
+      const list = document.getElementById("track-list");
+      list.innerHTML = "";
+      Object.keys(TRACK_META).forEach(key => {
+        const btn = document.createElement("button");
+        btn.className = "btn track-btn";
+        const count = key === "general" ? 18 : (key === "math" ? 21 : (key === "logic" ? 13 : 20));
+        btn.innerHTML = `<span>${TRACK_META[key][state.lang]}</span><span class="badge">${Math.min(18, count)} Q</span>`;
+        btn.onclick = () => startQuiz(key);
+        list.appendChild(btn);
+      });
+      showScreen("screen-tracks");
+    }
+
+    function startQuiz(trackKey) {
+      const qs = selectQuestionsForTrack(trackKey);
+      currentQuiz = {
+        trackKey,
+        questions: qs,
+        step: 0,
+        answers: []
+      };
+      renderQuizStep();
+      showScreen("screen-quiz");
+    }
+
+    function renderQuizStep() {
+      const qObj = currentQuiz.questions[currentQuiz.step];
+      const total = currentQuiz.questions.length;
+      const idx = currentQuiz.step + 1;
+      document.getElementById("quiz-step").textContent = t("qStep").replace("{i}", idx).replace("{n}", total);
+      document.getElementById("quiz-cat-diff").textContent = `${qObj.cat[state.lang]} • ${t("diff")[qObj.level]}`;
+      document.getElementById("quiz-progress").style.width = `${((idx - 1) / total) * 100}%`;
+      document.getElementById("quiz-q").textContent = qObj.q[state.lang];
+
+      const box = document.getElementById("quiz-options");
+      box.innerHTML = "";
+      qObj.options[state.lang].forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => submitQuizAnswer(i);
+        box.appendChild(b);
+      });
+    }
+
+    function submitQuizAnswer(ansIdx) {
+      currentQuiz.answers.push(ansIdx);
+      currentQuiz.step += 1;
+      if (currentQuiz.step < currentQuiz.questions.length) {
+        renderQuizStep();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      let correctCount = 0;
+      let earned = 0;
+      let maxPts = 0;
+      currentQuiz.questions.forEach((q, idx) => {
+        const w = WEIGHTS[q.level] || 2;
+        maxPts += w;
+        if (currentQuiz.answers[idx] === q.correct) {
+          correctCount += 1;
+          earned += w;
+        }
+      });
+      const ratio = maxPts ? earned / maxPts : 0;
+      const iq = Math.round(80 + ratio * 55);
+      let levelKey = "base";
+      if (iq >= 125) levelKey = "very_high";
+      else if (iq >= 110) levelKey = "high";
+      else if (iq >= 95) levelKey = "mid";
+
+      state.latestResult = {
+        trackKey: currentQuiz.trackKey,
+        questions: currentQuiz.questions,
+        answers: currentQuiz.answers,
+        correctCount,
+        total: currentQuiz.questions.length,
+        earned,
+        maxPts,
+        iq,
+        levelKey,
+        unlocked: false
+      };
+      if (!state.bestIq || iq > state.bestIq) state.bestIq = iq;
+      saveState();
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+        try {
+          window.Telegram.WebApp.sendData(JSON.stringify({ type: "iq_result", iq, correct: correctCount, total: currentQuiz.questions.length }));
+        } catch (e) {}
+      }
+
+      renderUnlockScreen();
+      showScreen("screen-unlock");
+    }
+
+    function renderUnlockScreen() {
+      document.getElementById("ui-done-title").textContent = t("doneTitle");
+      document.getElementById("ui-done-desc").textContent = t("doneDesc");
+      document.getElementById("btn-unlock-bonus").textContent = t("unlockBonus").replace("{bonus}", state.bonus);
+      document.getElementById("btn-earn-bonus-unlock").textContent = t("earnBonus");
+      document.getElementById("btn-unlock-free").textContent = t("unlockFree");
+    }
+
+    function renderResultScreen(res) {
+      document.getElementById("ui-res-header").textContent = t("resHeader");
+      document.getElementById("res-iq").textContent = `~${res.iq}`;
+      document.getElementById("res-correct").textContent = `${res.correctCount}/${res.total}`;
+      document.getElementById("res-points").textContent = `${res.earned}/${res.maxPts}`;
+      document.getElementById("res-track-short").textContent = res.trackKey.toUpperCase();
+      document.getElementById("ui-lbl-corr").textContent = t("lblCorr");
+      document.getElementById("ui-lbl-pts").textContent = t("lblPts");
+      document.getElementById("ui-lbl-trk").textContent = t("lblTrk");
+      document.getElementById("res-level-text").textContent = t("levels")[res.levelKey];
+      document.getElementById("btn-toggle-review").textContent = t("toggleReview");
+      document.getElementById("btn-share-result").textContent = t("shareRes");
+      document.getElementById("btn-retry").textContent = t("retry");
+
+      const rev = document.getElementById("review-container");
+      rev.classList.add("hidden");
+      rev.innerHTML = "";
+      res.questions.forEach((q, idx) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        const corrText = q.options[state.lang][q.correct];
+        div.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.q[state.lang]}</div>
+          <div class="review-ans">✓ ${corrText}</div>
+          <div class="review-exp">${q.exp[state.lang]}</div>
+        `;
+        rev.appendChild(div);
+      });
+      showScreen("screen-result");
+    }
+
+    function startBonusMiniGame() {
+      if (state.lastBonusDate === todayKey()) {
+        showToast(t("alreadyPlayedToday"));
+        return;
+      }
+      currentBonusGame = {
+        questions: randomShuffle(MINI_GAME_QUESTIONS),
+        step: 0,
+        earned: 0
+      };
+      renderBonusStep();
+      showScreen("screen-bonus");
+    }
+
+    function renderBonusStep() {
+      const q = currentBonusGame.questions[currentBonusGame.step];
+      document.getElementById("bgame-step").textContent = `${currentBonusGame.step + 1}/${currentBonusGame.questions.length}`;
+      document.getElementById("bgame-q").textContent = q.q[state.lang];
+      const box = document.getElementById("bgame-options");
+      box.innerHTML = "";
+      q.options[state.lang].forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === q.correct) currentBonusGame.earned += 1;
+          currentBonusGame.step += 1;
+          if (currentBonusGame.step < currentBonusGame.questions.length) {
+            renderBonusStep();
+          } else {
+            state.bonus += currentBonusGame.earned;
+            state.lastBonusDate = todayKey();
+            saveState();
+            showToast(t("bonusWon").replace("{earned}", currentBonusGame.earned).replace("{total}", state.bonus));
+            renderHome();
+            if (state.latestResult && !state.latestResult.unlocked) {
+              renderUnlockScreen();
+              showScreen("screen-unlock");
+            } else {
+              showScreen("screen-home");
+            }
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.lang = btn.dataset.lang;
+        saveState();
+        renderHome();
+      };
+    });
+
+    document.getElementById("btn-choose-track").onclick = openTrackPicker;
+    document.getElementById("btn-bonus-game").onclick = startBonusMiniGame;
+    document.getElementById("btn-earn-bonus-unlock").onclick = startBonusMiniGame;
+    document.getElementById("btn-share-home").onclick = () => shareWithFriend(null);
+    document.getElementById("btn-share-result").onclick = () => shareWithFriend(state.latestResult ? state.latestResult.iq : null);
+
+    document.getElementById("btn-latest-res").onclick = () => {
+      if (!state.latestResult) {
+        showToast(t("noResultYet"));
+        return;
+      }
+      if (state.latestResult.unlocked) renderResultScreen(state.latestResult);
+      else { renderUnlockScreen(); showScreen("screen-unlock"); }
+    };
+
+    document.getElementById("btn-unlock-bonus").onclick = () => {
+      if (state.bonus < 3) {
+        showToast(t("notEnoughBonus"));
+        return;
+      }
+      state.bonus -= 3;
+      state.latestResult.unlocked = true;
+      saveState();
+      renderHome();
+      renderResultScreen(state.latestResult);
+    };
+
+    document.getElementById("btn-unlock-free").onclick = () => {
+      state.latestResult.unlocked = true;
+      saveState();
+      renderResultScreen(state.latestResult);
+    };
+
+    document.getElementById("btn-toggle-review").onclick = () => {
+      document.getElementById("review-container").classList.toggle("hidden");
+    };
+
+    document.getElementById("btn-retry").onclick = openTrackPicker;
+    document.getElementById("btn-back-from-tracks").onclick = () => { renderHome(); showScreen("screen-home"); };
+    document.getElementById("btn-home-from-unlock").onclick = () => { renderHome(); showScreen("screen-home"); };
+    document.getElementById("btn-home-from-res").onclick = () => { renderHome(); showScreen("screen-home"); };
+    document.getElementById("btn-home-from-bonus").onclick = () => { renderHome(); showScreen("screen-home"); };
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
